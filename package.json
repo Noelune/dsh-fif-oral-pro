@@ -1,0 +1,44 @@
+{
+  "name": "dsh-fif-oral-pro",
+  "version": "1.0.0",
+  "description": "DSH 插件：FiF 口语训练系统全能助手——教师 AI 任务、自主学习、题库套题批量完成，听力按接口答案填涂、口语用 TTS 注入麦克风提交，内置断点续跑与自动重登。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "fifedu",
+    "fif",
+    "口语",
+    "tts",
+    "playwright"
+  ],
+  "license": "MIT",
+  "author": "zhaowei",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "skills/",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# dsh-fif-oral-pro 的 cordis 加载器 patch。
+# 需要改配置时改这里（或在 profile 的 cordis.patch.yml 里用相同 id 覆盖）。
+- insert:
+    - id: fif-oral-pro
+      name: dsh-fif-oral-pro
+      config:
+        browser:
+          channel: auto
+          headless: false
+        tts:
+          engine: edge
+          voice: en-US-AriaNeural
+          rate: "+0%"
+        targetScore: 60
+        # 登录态掉了自动重登；账号密码留空则读环境变量 FIF_USER / FIF_PASS，
+        # 也可以在自己的本地 profile 覆盖里填 credentials，别把真实账号提交进仓库。
+        autoLogin: true
+        credentials:
+          user: ""
+          pass: ""
+        # 跑批时每关结束把进度写进 <dataDir>/progress.json，中断后 fif_run 会自动跳过已完成关卡
+        resume: true
