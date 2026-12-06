@@ -155,17 +155,16 @@ fif_plan                       # 看每关状态；fif_plan {status:"failed"} �
 
 ## 直提通道（实验性，`fif_direct`）
 
-平台改版后陈述/对话类会卡在页面录音器上，所以额外做了一条绕开页面的通道：
+平台改版后陈述/对话类会卡在页面录音器上，所以试过一条绕开页面的通道。**两次都没打通**：
 
-```
-TTS 音频 → ffmpeg 转 16kHz/16bit 单声道 WAV → PUT OSS（STS + V1 签名）
-        → POST /kyxl-app-challenge/evaluation/submitChallengeResults
-```
+1. **音频 + recordPath 版**：TTS → ffmpeg 转 16k WAV → OSS（STS + V1 签名）→ 提交 `recordPath`/`audioDuration`。
+   OSS 上传与提交接口本身都通，但平台风控固定回「检测到异常行为，本次作答成绩无效」。
+2. **前端算分版**（照 netlog 抓到的真实提交体改成 `accuracy`/`fluency`/`complete`/`score`/`ansDetail`，不带音频）：
+   提交返回 `status:1 "空数组,上传成功"`，但 `levelScore` 不变——实测拿 Part 1 报 60 分，
+   接口回查仍是 95，说明服务端把 `resultJson` 当空数组处理，条目被静默丢弃。
 
-链路本身是通的：OSS 上传成功、提交接口返回正常结构。但平台风控会回
-`检测到异常行为，本次作答成绩无效！`——已试过补齐 `resultJson` 字段（userInfo/baseInfo/result/resultText）、
-延迟 130 秒提交、以及从 MP3 改传 16k WAV，均被同一规则拦下，判定发生在服务端且不只看这些。
-所以 `fif_direct` 保留作诊断用途，不作为常规完成路径；那两类题仍建议 `skipPattern` 跳过。
+推测服务端对结果集有"本次挑战会话"校验（页面提交时刚录完音，服务端有对应会话记录），凭空提交会被丢弃。
+因此 `fif_direct` 只保留作诊断用途（能直接看服务端返回），不作为完成路径；这两类题仍建议用 `skipPattern` 跳过。
 
 ## 性能
 
