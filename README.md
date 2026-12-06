@@ -146,6 +146,13 @@ fif_plan                       # 看每关状态；fif_plan {status:"failed"} �
 - 平台改版会破坏选择器：用 `fif_probe` + `fif_api` 重新抓结构，改 `config.ui` 或 `lib/fif.js`。
 - 浏览器由插件进程托管，插件热重载会关闭它；`autoLogin` 会兜住重新登录。
 
+## 安全
+
+- `<dataDir>/profile/` 是 Chrome 持久化配置，**内含登录态 Cookie**，不要外传或提交（`.gitignore` 已排除 `profile/`、`data/`、`work/`）。
+- 凭据只放插件配置（`cordis.patch.yml` 的 `credentials` 或环境变量 `FIF_USER` / `FIF_PASS`），仓库里不含任何真实账号。
+- 日志写入前统一过 `redact()`：`Bearer` 令牌、`password` / `accessKeySecret` / `securityToken` 这类字段值会被替换成 `***`。
+- `fif_api` / `fif_eval` 是调试工具，能直接调接口、在页面上下文执行 JS；只在自己的账号上用，返回值里若出现令牌不要贴到公开渠道。
+
 ## 直提通道（实验性，`fif_direct`）
 
 平台改版后陈述/对话类会卡在页面录音器上，所以额外做了一条绕开页面的通道：
