@@ -140,7 +140,8 @@ fif_plan                       # 看每关状态；fif_plan {status:"failed"} �
 - 只覆盖 AI 任务/题库里的**听力**与**口语录音**题型；纯文本问答、拖拽连线等未覆盖。
 - **2026-12 平台改版后的两类题暂不支持**：对话应答（Part 2-2）和陈述题（Part 4）在点「开始挑战」后
   会先弹 Tips 提示页；跳过提示后页面复用"试音"那次的麦克风流、不再重新申请录音，注入的音频录不进去，
-  平台判 0 分。建议用 `skipPattern` 跳过：`fif_run {skipPattern:"Part\\s*2-2|Part\\s*4|Presentation"}`。
+  平台判 0 分。**这类关卡现在默认自动跳过**（内置规则 `Part\s*2-2|Part\s*4|Presentation`，见 `autoSkipPattern`），
+  不需要每次手动传参；想恢复尝试用 `fif_run {skipPattern:""}` 关掉自动跳过。
   朗读（Part 1）、问答（Part 2-1）、口译（Part 3）不受影响，实测 93–100 分。
 - 平台改版会破坏选择器：用 `fif_probe` + `fif_api` 重新抓结构，改 `config.ui` 或 `lib/fif.js`。
 - 浏览器由插件进程托管，插件热重载会关闭它；`autoLogin` 会兜住重新登录。
