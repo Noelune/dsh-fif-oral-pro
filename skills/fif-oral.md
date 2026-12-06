@@ -65,6 +65,8 @@ fif_run {unitIds:[...]}                   # 批量；或 fif_run {volumeId} 整�
 | 问答对话（Part 2-2）、陈述（Part 4）恒 0 分 | 2026-12 改版后这两类先弹 Tips，跳过提示后页面复用试音流、不再重新录音 | **已默认自动跳过**（`autoSkipPattern` 内置 `Part\s*2-2|Part\s*4|Presentation`），不用手动传参；想强行试加 `skipPattern:""` |
 | `fif_direct` 提交后返回「检测到异常行为」 | 平台风控在服务端判定，不看 resultJson 字段/提交延迟/音频格式 | 直提链路本身通（上传+提交都成功），但风控过不去；只当诊断用，别当常规路径 |
 | 日志出现「第 N 段没有等到播放完成」但仍出分 | 播放检测轮询没抓到，不影响提交 | 只当 warn，不要据此判定失败 |
+| 关卡失败但看不出原因 | 录音关卡会带 `errorCode` | `gum-timeout`（没等到麦克风）/ `no-scoreboard`（成绩单没解析）/ `record-not-finished`（没录完）/ `direct-blocked`（直提被风控拦）；前三种会自动重试一次 |
+| 跑口译/对话类很慢 | TTS 原来逐句串行 | 已改成默认 3 路并发合成，句数越多提升越明显 |
 | edge-tts 合成 403 | 旧版 Sec-MS-GEC token 失效 | `fif_doctor` 报版本；`pip install -U edge-tts` 后重跑，插件会自动回退 SAPI |
 | 跑一半 401 | JWT 约 2 小时过期 | `keepAlive` 提前 10 分钟重登 |
 | 中途断了要重跑 | — | 进度写在 `<dataDir>/progress.json`，重跑自动跳过已完成关卡；要全部重做用 `fif_progress {reset:true}` |
