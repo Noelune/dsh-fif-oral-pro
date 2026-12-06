@@ -54,7 +54,7 @@ export function apply(ctx, rawConfig) {
   const session = createSession({ browser, fif, config, logger: log })
   const ui = createUi({ browser, logger: log, config })
   const tts = createTts(config, log)
-  const reading = createReadingSolver({ browser, ui, tts, logger: log, config })
+  const reading = createReadingSolver({ browser, ui, tts, logger: log, config, fif })
   const listening = createListeningSolver({ browser, ui, tts, logger: log, config })
   const runner = createRunner({ fif, session, reading, listening, tts, log, config, browser })
 

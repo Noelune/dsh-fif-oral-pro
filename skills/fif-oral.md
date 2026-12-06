@@ -61,6 +61,8 @@ fif_run {unitIds:[...]}                   # 批量；或 fif_run {volumeId} 整�
 | `fif_open` 说 hasToken 但接口全断 | 主站 CAS 是 session cookie，Chrome 一关就没；localStorage 的 token 是持久的 | `session.ensureLogin()` 自动用配置凭据重登；`fif_run` 每关前 `keepAlive()` |
 | 口译题整关跳过、`文本段=0` | `qcontent.sample` 的角色名和 `questions[].photo` 对不上 | `extractReadSegments` 兜底用全部角色，并把纯中文结果换成英文候选 |
 | 陈述/口译题录音只有十几秒、语义 14 分 | 点「开始挑战」后有 60–90 秒准备期，此时页面不调 getUserMedia | 先 `waitGum` 等录音真正开始（最多 `prepareTimeoutMs`）再等播放 |
+| 每关都要多等 150 秒 | 点击后才取 gum 基线，把点击瞬间那次 getUserMedia 算进基线 | 基线在点击**之前**取（已修） |
+| 问答对话（Part 2-2）、陈述（Part 4）恒 0 分 | 2026-12 改版后这两类先弹 Tips，跳过提示后页面复用试音流、不再重新录音 | **暂不支持**，用 `skipPattern:"Part\\s*2-2|Part\\s*4|Presentation"` 跳过，先拿能拿的分 |
 | 日志出现「第 N 段没有等到播放完成」但仍出分 | 播放检测轮询没抓到，不影响提交 | 只当 warn，不要据此判定失败 |
 | edge-tts 合成 403 | 旧版 Sec-MS-GEC token 失效 | `fif_doctor` 报版本；`pip install -U edge-tts` 后重跑，插件会自动回退 SAPI |
 | 跑一半 401 | JWT 约 2 小时过期 | `keepAlive` 提前 10 分钟重登 |
