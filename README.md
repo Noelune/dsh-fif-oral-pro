@@ -173,7 +173,11 @@ TTS 音频 → ffmpeg 转 16kHz/16bit 单声道 WAV → PUT OSS（STS + V1 签�
 - `fif_status` 只回最近 10 条结果、成绩单原文截断到 200 字；失败关卡附带 `netlog`（抓到的提交类请求），便于诊断。
 - **关卡页复用**：整个批次共用一个 tab，每关只做 `goto`，省掉反复新建/销毁页面的开销。
 - **接口自动重试**：网络抖动与 5xx 重试 2 次（700ms/1400ms 退避），4xx 业务错误不重试，避免把偶发抖动放大成整关失败。
-- `fif_status` 的 plan 摘要带 `percent` 与 `etaMs`（按已执行关卡的平均耗时估算剩余时间）。
+- `fif_status` 的 plan 摘要带 `percent` 与 `etaMs`（按已执行关卡的平均耗时估算剩余时间），外加一行中文 `summaryText`。
+- **TTS 多句并发合成**（默认 3 路），口译/对话类一关十几句时明显更快；每句缓存 key 独立，不会互相覆盖。
+- **失败原因结构化**：录音关卡失败会带 `errorCode`（`gum-timeout` / `no-scoreboard` / `record-not-finished` / `direct-blocked`），
+  runner 只在可恢复的失败上重试一次（`direct-blocked` 是风控拦截，重试没意义直接跳过）。
+- `fif_doctor` 额外检查 ffmpeg（`fif_direct` 转 WAV 用）并回显当前生效的 `skipPattern`。
 
 ## 依赖
 
