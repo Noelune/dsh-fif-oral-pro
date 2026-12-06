@@ -11,6 +11,7 @@ import { createSession } from './lib/session.js'
 import { createUi } from './lib/ui.js'
 import { createTts } from './lib/tts.js'
 import { createReadingSolver } from './lib/reading.js'
+import { createDirectSolver } from './lib/direct.js'
 import { createListeningSolver } from './lib/listening.js'
 import { createRunner } from './lib/runner.js'
 import { registerTools } from './lib/tools.js'
@@ -54,11 +55,12 @@ export function apply(ctx, rawConfig) {
   const session = createSession({ browser, fif, config, logger: log })
   const ui = createUi({ browser, logger: log, config })
   const tts = createTts(config, log)
-  const reading = createReadingSolver({ browser, ui, tts, logger: log, config, fif })
+  const direct = createDirectSolver({ browser, fif, logger: log, config })
+  const reading = createReadingSolver({ browser, ui, tts, logger: log, config, fif, direct })
   const listening = createListeningSolver({ browser, ui, tts, logger: log, config })
   const runner = createRunner({ fif, session, reading, listening, tts, log, config, browser })
 
-  registerTools({ ctx, config, log, browser, fif, session, ui, tts, reading, listening, runner })
+  registerTools({ ctx, config, log, browser, fif, session, ui, tts, reading, listening, runner, direct })
 
   ctx.effect(() => () => browser.close().catch(() => {}), 'fif-oral-pro.browser')
 

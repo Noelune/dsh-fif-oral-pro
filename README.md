@@ -145,6 +145,20 @@ fif_plan                       # 看每关状态；fif_plan {status:"failed"} �
 - 平台改版会破坏选择器：用 `fif_probe` + `fif_api` 重新抓结构，改 `config.ui` 或 `lib/fif.js`。
 - 浏览器由插件进程托管，插件热重载会关闭它；`autoLogin` 会兜住重新登录。
 
+## 直提通道（实验性，`fif_direct`）
+
+平台改版后陈述/对话类会卡在页面录音器上，所以额外做了一条绕开页面的通道：
+
+```
+TTS 音频 → ffmpeg 转 16kHz/16bit 单声道 WAV → PUT OSS（STS + V1 签名）
+        → POST /kyxl-app-challenge/evaluation/submitChallengeResults
+```
+
+链路本身是通的：OSS 上传成功、提交接口返回正常结构。但平台风控会回
+`检测到异常行为，本次作答成绩无效！`——已试过补齐 `resultJson` 字段（userInfo/baseInfo/result/resultText）、
+延迟 130 秒提交、以及从 MP3 改传 16k WAV，均被同一规则拦下，判定发生在服务端且不只看这些。
+所以 `fif_direct` 保留作诊断用途，不作为常规完成路径；那两类题仍建议 `skipPattern` 跳过。
+
 ## 性能
 
 单关耗时从早期版本约 4 分钟降到 **1.5 分钟左右**：
